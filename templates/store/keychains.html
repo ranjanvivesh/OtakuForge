@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Keychains — OtakuForge{% endblock %}
+
+{% block content %}
+<section class="section panel-frame panel-tilt">
+  <div class="panel-inner">
+    <div class="container">
+
+      <!-- ── Breadcrumb ───────────────────────────────────── -->
+      <div class="breadcrumb-panel">
+        <a href="{% url 'store:home' %}">Home</a>
+        <span class="sep">&gt;</span>
+        <span>Keychains</span>
+      </div>
+
+      <div class="category-hero">
+        <div class="speed-lines"></div>
+        <div class="hero-content">
+          <h1>Keychains</h1>
+          <div class="jp-sub">POCKET CHARMS</div>
+          <p class="category-desc">Tiny flex pieces for bags, keys, and desk setups.</p>
+          <div class="impact-badge">{{ product_count }} PICKS</div>
+        </div>
+      </div>
+
+      <!-- ── Keychain grid ───────────────────────────────── -->
+      <div class="product-grid">
+        {% for product in products %}
+        <a href="{% url 'store:product_detail' slug=product.slug %}" class="product-card"
+           data-product-id="{{ product.id }}"
+           data-product-name="{{ product.name }}"
+           data-product-price="{{ product.display_price }}"
+           data-product-url="{% url 'store:product_detail' slug=product.slug %}"
+           data-product-category="{{ product.category.name }}"
+           {% if product.image %}data-product-image="{{ product.image.url }}"{% else %}data-product-image=""{% endif %}>
+          <div class="card-img">
+            {% if product.image %}
+              <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy" />
+            {% else %}
+              <div class="card-placeholder">🎌</div>
+            {% endif %}
+          </div>
+          <div class="card-body">
+            <span class="card-category">{{ product.category.name }}</span>
+            <h2 class="card-name">{{ product.name }}</h2>
+            <span class="card-price">{{ product.display_price }}</span>
+            {% if not product.is_in_stock %}
+              <span class="card-oos">Out of Stock</span>
+            {% endif %}
+            <form method="post" action="{% url 'store:add_to_cart' product.id %}" style="display:inline;">
+  {% csrf_token %}
+  <input type="hidden" name="quantity" value="1">
+  <button type="submit" class="add-to-cart">
+    <span>ADD TO CART</span>
+  </button>
+</form>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}

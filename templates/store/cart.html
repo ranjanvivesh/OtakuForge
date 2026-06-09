@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Your Cart — OtakuForge{% endblock %}
+
+{% block content %}
+<section class="section panel-frame panel-tilt">
+  <div class="panel-inner">
+    <div class="container">
+      <nav class="breadcrumb">
+        <a href="{% url 'store:home' %}">Home</a>
+        <span>/</span>
+        <span>Cart</span>
+      </nav>
+
+      <h1 class="section-title">Your Cart</h1>
+
+      {% if items %}
+      <div class="cart-wrap">
+        <table class="cart-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Price</th>
+              <th>Quantity</th>
+              <th>Total</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+            <tr>
+              <td>
+                <div class="cart-product">
+                  {% if item.product.image %}
+                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="cart-thumb">
+                  {% else %}
+                    <div class="cart-thumb-placeholder" style="width:60px;height:60px;border:3px solid var(--black);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:0.7rem;">NO IMG</div>
+                  {% endif %}
+                  <div class="cart-product-info">
+                    <a href="{{ item.product.get_absolute_url }}" class="cart-product-name">{{ item.product.name }}</a>
+                    <span class="cart-product-category">{{ item.product.category.name }}</span>
+                  </div>
+                </div>
+              </td>
+              <td>{{ item.product.display_price }}</td>
+              <td>
+                <form method="post" action="{% url 'store:update_cart_quantity' item.product.id %}" class="cart-qty-form" style="display:flex;gap:0.5rem;align-items:center;">
+                  {% csrf_token %}
+                  <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" class="cart-qty-input" style="width:60px;padding:0.4rem;border:3px solid var(--black);font-family:var(--font-body);">
+                  <button type="submit" class="btn btn-small" style="padding:0.4rem 0.8rem;font-size:0.85rem;">Update</button>
+                </form>
+              </td>
+              <td>₹{{ item.item_total }}</td>
+              <td>
+                <a href="{% url 'store:remove_from_cart' item.product.id %}" class="btn btn-ghost btn-small">Remove</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        <div class="cart-actions">
+          <a href="{% url 'store:product_list' %}" class="link-ink">&larr; Continue Shopping</a>
+          <div class="cart-subtotal">
+            Subtotal: <span class="cart-total">₹{{ total_price }}</span>
+          </div>
+          <a href="{% url 'store:checkout' %}" class="btn btn-primary">Checkout</a>
+        </div>
+      </div>
+      {% else %}
+      <div class="cart-wrap">
+        <p class="empty">Your cart is currently empty. <a href="{% url 'store:product_list' %}" class="link-ink">Browse products</a></p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

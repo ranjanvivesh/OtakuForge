@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}Order #{{ order.id }} — OtakuForge{% endblock %}
+
+{% block extra_head %}
+<style>
+  .receipt-grid { display: grid; grid-template-columns: 1fr 320px; gap: 2rem; align-items: start; margin-top: 2rem; }
+  .receipt-panel { border: var(--border-thick); background: var(--white); color: var(--black); padding: 1.5rem; box-shadow: 8px 8px 0px var(--black); }
+  .receipt-panel.dark { background: var(--black); color: var(--white); }
+  .success-banner { border: var(--border-thick); background: var(--gold); color: var(--black); padding: 1rem 1.5rem; font-family: var(--font-display); font-size: 1.4rem; box-shadow: 6px 6px 0px var(--black); margin-bottom: 2rem; display: inline-block; }
+  .detail-row { display: flex; justify-content: space-between; padding: 0.6rem 0; border-bottom: 2px dashed rgba(10,10,10,0.15); font-size: 1rem; }
+  .detail-row .label { font-weight: 700; opacity: 0.8; }
+  .detail-row .value { font-weight: 900; max-width: 60%; text-align: right; }
+  .order-item-row { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; border-bottom: 3px solid var(--black); }
+  .order-item-row:last-child { border-bottom: none; }
+  .order-item-name h4 { font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 0.2rem; }
+  .order-item-name p { font-size: 0.85rem; opacity: 0.8; font-weight: 700; }
+  .order-item-qty { font-family: var(--font-display); font-size: 1.1rem; min-width: 60px; text-align: center; }
+  .order-item-total { font-family: var(--font-display); font-size: 1.3rem; color: var(--red); text-shadow: 1px 1px 0px var(--black); min-width: 100px; text-align: right; }
+  .grand-total { display: flex; justify-content: space-between; padding-top: 1rem; border-top: 4px solid var(--black); font-family: var(--font-display); font-size: 1.6rem; color: var(--red); margin-top: 0.5rem; }
+  .status-badge { display: inline-block; padding: 0.3rem 0.8rem; font-family: var(--font-display); font-size: 1rem; border: 3px solid var(--black); text-transform: uppercase; }
+  .status-badge.pending { background: var(--gold); color: var(--black); }
+  .status-badge.paid { background: #d4edda; color: #155724; border-color: #155724; }
+  .status-badge.shipped { background: #cce5ff; color: #004085; border-color: #004085; }
+  .status-badge.delivered { background: #d4edda; color: #155724; border-color: #155724; }
+  .status-badge.cancelled { background: var(--red); color: var(--white); border-color: var(--black); }
+  @media (max-width: 900px) { .receipt-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="success-banner">ORDER PLACED SUCCESSFULLY</div>
+
+  <div class="page-header">
+    <h1 class="page-title">ORDER #{{ order.id }}</h1>
+    <span class="page-label"><span class="status-badge {{ order.status }}">{{ order.status|title }}</span></span>
+  </div>
+
+  <div class="receipt-grid">
+    <!-- Left: Details & Items -->
+    <div>
+      <div class="receipt-panel" style="margin-bottom: 2rem;">
+        <h2 style="font-family: var(--font-display); font-size: 1.6rem; margin-bottom: 1rem; color: var(--red); text-shadow: 2px 2px 0px var(--black);">SHIPPING DETAILS</h2>
+        <div class="detail-row">
+          <span class="label">CUSTOMER</span>
+          <span class="value">{{ order.user.username }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">DATE</span>
+          <span class="value">{{ order.created_at|date:"F j, Y \\a\\t g:i A" }}</span>
+        </div>
+        <div class="detail-row">
+          <span class="label">ADDRESS</span>
+          <span class="value">{{ order.shipping_address|linebreaksbr }}</span>
+        </div>
+        {% if order.phone_number %}
+        <div class="detail-row">
+          <span class="label">PHONE</span>
+          <span class="value">{{ order.phone_number }}</span>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="receipt-panel">
+        <h2 style="font-family: var(--font-display); font-size: 1.6rem; margin-bottom: 1rem; color: var(--red); text-shadow: 2px 2px 0px var(--black);">ITEMS ORDERED</h2>
+        {% for item in items %}
+        <div class="order-item-row">
+          <div class="order-item-name">
+            <h4>{{ item.product_name }}</h4>
+            <p>₹{{ item.price }} each</p>
+          </div>
+          <div class="order-item-qty">× {{ item.quantity }}</div>
+          <div class="order-item-total">₹{{ item.item_total }}</div>
+        </div>
+        {% endfor %}
+        <div class="grand-total">
+          <span>TOTAL PAID</span>
+          <span>₹{{ order.total_amount }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Summary -->
+    <div class="receipt-panel dark">
+      <h2 style="font-family: var(--font-display); font-size: 1.5rem; margin-bottom: 1rem; color: var(--gold); text-shadow: 2px 2px 0px var(--black);">ORDER SUMMARY</h2>
+      <div class="detail-row" style="border-bottom: 1px dashed rgba(240,236,224,0.2);">
+        <span class="label" style="opacity: 0.8;">ITEMS</span>
+        <span class="value">{{ order.item_count }}</span>
+      </div>
+      <div class="detail-row" style="border-bottom: 1px dashed rgba(240,236,224,0.2);">
+        <span class="label" style="opacity: 0.8;">STATUS</span>
+        <span class="value">{{ order.status|title }}</span>
+      </div>
+      <div class="detail-row" style="border-bottom: 1px dashed rgba(240,236,224,0.2);">
+        <span class="label" style="opacity: 0.8;">ORDER ID</span>
+        <span class="value">#{{ order.id }}</span>
+      </div>
+      <div class="grand-total" style="border-color: var(--white); color: var(--gold);">
+        <span>TOTAL</span>
+        <span>₹{{ order.total_amount }}</span>
+      </div>
+      <a href="{% url 'store:product_list' %}" class="impact-btn" style="width: 100%; margin-top: 1.5rem; transform: rotate(0deg);">CONTINUE SHOPPING</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

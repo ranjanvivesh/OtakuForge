@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}Checkout — OtakuForge{% endblock %}
+
+{% block extra_head %}
+<style>
+  .checkout-wrap { display: grid; grid-template-columns: 1fr 340px; gap: 2rem; align-items: start; margin-top: 2rem; }
+  .checkout-panel { border: var(--border-thick); background: var(--white); color: var(--black); padding: 1.5rem; box-shadow: 8px 8px 0px var(--black); }
+  .checkout-panel.dark { background: var(--black); color: var(--white); }
+  .checkout-item { display: flex; gap: 1rem; align-items: center; padding: 1rem 0; border-bottom: 3px solid var(--black); }
+  .checkout-item:last-child { border-bottom: none; }
+  .checkout-item img { width: 80px; height: 80px; object-fit: cover; border: 3px solid var(--black); display: block; }
+  .checkout-item .placeholder-img { width: 80px; height: 80px; border: 3px solid var(--black); display: flex; align-items: center; justify-content: center; background: var(--black); color: var(--white); font-family: var(--font-display); font-size: 0.9rem; }
+  .item-meta { flex: 1; }
+  .item-meta h4 { font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 0.2rem; line-height: 1.1; }
+  .item-meta p { font-size: 0.9rem; opacity: 0.8; font-weight: 700; }
+  .item-qty { font-family: var(--font-display); font-size: 1.2rem; min-width: 60px; text-align: center; }
+  .item-total { font-family: var(--font-display); font-size: 1.4rem; color: var(--red); text-shadow: 1px 1px 0px var(--black); min-width: 100px; text-align: right; }
+  .summary-row { display: flex; justify-content: space-between; padding: 0.8rem 0; font-size: 1.1rem; border-top: 3px solid var(--black); margin-top: 0.5rem; }
+  .summary-row.total { font-size: 1.6rem; font-family: var(--font-display); color: var(--red); }
+  .form-group { margin-bottom: 1.2rem; }
+  .form-group label { display: block; font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 0.4rem; }
+  .form-group input, .form-group textarea { width: 100%; border: 3px solid var(--black); padding: 0.8rem; font-family: var(--font-body); font-size: 1rem; background: var(--white); color: var(--black); }
+  .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--red); }
+  .mini-row { display: flex; justify-content: space-between; padding: 0.4rem 0; font-size: 0.95rem; border-bottom: 1px dashed rgba(240,236,224,0.2); }
+  .mini-total { border-top: 3px solid var(--white); padding-top: 1rem; display: flex; justify-content: space-between; font-family: var(--font-display); font-size: 1.5rem; color: var(--gold); margin-top: 1rem; }
+  .empty-state { text-align: center; padding: 3rem; }
+  @media (max-width: 900px) { .checkout-wrap { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header" style="margin-top: 2rem;">
+    <h1 class="page-title">CHECKOUT</h1>
+    <span class="page-label" style="color: var(--white);">{{ total_items }} ITEMS</span>
+  </div>
+
+  {% if items %}
+  <div class="checkout-wrap">
+    <!-- Left Column -->
+    <div>
+      <div class="checkout-panel" style="margin-bottom: 2rem;">
+        <h2 style="font-family: var(--font-display); font-size: 1.8rem; margin-bottom: 1rem; color: var(--red); text-shadow: 2px 2px 0px var(--black);">ORDER SUMMARY</h2>
+        {% for item in items %}
+        <div class="checkout-item">
+          {% if item.product.image %}
+            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+          {% else %}
+            <div class="placeholder-img">NO IMG</div>
+          {% endif %}
+          <div class="item-meta">
+            <h4>{{ item.product.name }}</h4>
+            <p>{{ item.product.category.name }}</p>
+          </div>
+          <div class="item-qty">× {{ item.quantity }}</div>
+          <div class="item-total">₹{{ item.item_total }}</div>
+        </div>
+        {% endfor %}
+        <div class="summary-row total">
+          <span>TOTAL</span>
+          <span>₹{{ total_price }}</span>
+        </div>
+      </div>
+
+      <div class="checkout-panel">
+        <h2 style="font-family: var(--font-display); font-size: 1.8rem; margin-bottom: 1rem; color: var(--red); text-shadow: 2px 2px 0px var(--black);">SHIPPING DETAILS</h2>
+        <form method="post" action="{% url 'store:checkout' %}">
+          {% csrf_token %}
+          <div class="form-group">
+            <label for="shipping_address">SHIPPING ADDRESS</label>
+            <textarea id="shipping_address" name="shipping_address" rows="4" required placeholder="Full address including pincode..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="phone_number">PHONE NUMBER</label>
+            <input type="text" id="phone_number" name="phone_number" required placeholder="9876543210" maxlength="15">
+          </div>
+          <button type="submit" class="impact-btn" style="width: 100%; transform: rotate(0deg);">PLACE ORDER</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Right Sidebar -->
+    <div class="checkout-panel dark">
+      <h2 style="font-family: var(--font-display); font-size: 1.6rem; margin-bottom: 1rem; color: var(--gold); text-shadow: 2px 2px 0px var(--black);">CART TOTAL</h2>
+      {% for item in items %}
+      <div class="mini-row">
+        <span>{{ item.product.name }} × {{ item.quantity }}</span>
+        <span>₹{{ item.item_total }}</span>
+      </div>
+      {% endfor %}
+      <div class="mini-total">
+        <span>TOTAL</span>
+        <span>₹{{ total_price }}</span>
+      </div>
+      <p style="margin-top: 1rem; font-size: 0.85rem; opacity: 0.7;">Shipping & taxes are included in the total.</p>
+    </div>
+  </div>
+  {% else %}
+  <div class="panel-frame" style="margin-top: 2rem;">
+    <div class="panel-inner empty-state">
+      <h2 style="font-family: var(--font-display); font-size: 2.5rem; color: var(--red); text-shadow: 3px 3px 0px var(--black); margin-bottom: 1rem;">YOUR CART IS EMPTY</h2>
+      <p style="font-weight: 700; margin-bottom: 1.5rem;">Add some awesome merch before checking out!</p>
+      <a href="{% url 'store:product_list' %}" class="impact-btn">BROWSE CATALOG</a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
