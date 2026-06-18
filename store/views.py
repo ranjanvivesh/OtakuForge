@@ -252,7 +252,7 @@ def product_list(request):
     page_obj = _paginate(products, request, per_page=12)
 
     if request.headers.get('x-requested-with') == 'XMLHttpRequest':
-        from django.http import JsonResponse
+        # from django.http import JsonResponse
         data = [
             {
                 "id": p.id,
@@ -307,7 +307,7 @@ def category_detail(request, slug):
     page_obj = _paginate(products, request, per_page=12)
 
     if request.headers.get('x-requested-with') == 'XMLHttpRequest':
-        from django.http import JsonResponse
+        # from django.http import JsonResponse
         data = [
             {
                 "id": p.id,
@@ -648,7 +648,7 @@ def checkout(request):
             user=request.user,
             total_amount=cart.total_price,
             shipping_address=shipping_address,
-            phone_number=phone_number,
+            phone=phone_number,
             status="pending",
         )
 
@@ -657,7 +657,7 @@ def checkout(request):
             OrderItem.objects.create(
                 order=order,
                 product=item.product,
-                product_name=item.product.name,
+                # product_name=item.product.name,
                 quantity=item.quantity,
                 price=item.product.price,
             )

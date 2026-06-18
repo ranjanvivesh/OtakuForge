@@ -1,15 +1,75 @@
 {% extends 'base.html' %}
 
-{% block title %}Profile | OtakuForge{% endblock %}
+{% block title %}My Profile | OtakuForge{% endblock %}
 
 {% block content %}
-<section class="profile-card">
-  <h2>Profile</h2>
-  <div class="profile-line">Name: {{ request.user.name }}</div>
-  <div class="profile-line">Email: {{ request.user.email }}</div>
-  <div class="profile-line">
-    Login method: {% if request.user.google_id %}Google{% else %}Password{% endif %}
+<div class="container" style="padding: 3rem 1.5rem;">
+  <div class="page-header" style="margin-bottom: 2.5rem;">
+    <h1 class="page-title">Profile</h1>
+    <span class="page-label">// ACCOUNT CENTER</span>
   </div>
-  <div class="profile-line">Member since: {{ request.user.created_at|date:"F j, Y" }}</div>
-</section>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start;">
+    <!-- User Info Panel -->
+    <div class="panel-frame" style="margin: 0;">
+      <div class="panel-inner" style="padding: 2rem;">
+        <h2 style="font-family: var(--font-display); font-size: 2rem; color: var(--red); text-shadow: 3px 3px 0px var(--black); margin-bottom: 1.5rem; -webkit-text-stroke: 1px var(--black);">
+          WARRIOR DATA
+        </h2>
+
+        <div style="margin-bottom: 1.2rem; border-bottom: 3px solid var(--black); padding-bottom: 0.8rem;">
+          <span style="display:block; font-weight: 900; font-size: 0.85rem; color: var(--red); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.3rem;">Name</span>
+          <span style="font-family: var(--font-display); font-size: 1.4rem;">{{ user.name }}</span>
+        </div>
+
+        <div style="margin-bottom: 1.2rem; border-bottom: 3px solid var(--black); padding-bottom: 0.8rem;">
+          <span style="display:block; font-weight: 900; font-size: 0.85rem; color: var(--red); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.3rem;">Email</span>
+          <span style="font-family: var(--font-display); font-size: 1.4rem;">{{ user.email }}</span>
+        </div>
+
+        <div style="margin-bottom: 1.2rem; border-bottom: 3px solid var(--black); padding-bottom: 0.8rem;">
+          <span style="display:block; font-weight: 900; font-size: 0.85rem; color: var(--red); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.3rem;">Member Since</span>
+          <span style="font-family: var(--font-display); font-size: 1.4rem;">{{ user.created_at|date:"M d, Y" }}</span>
+        </div>
+
+        <div style="margin-bottom: 1.2rem;">
+          <span style="display:block; font-weight: 900; font-size: 0.85rem; color: var(--red); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.3rem;">Status</span>
+          <span style="display:inline-block; font-family: var(--font-display); font-size: 1.2rem; padding: 0.3rem 0.8rem; border: 3px solid var(--black); background: {% if user.is_email_verified %}var(--gold){% else %}var(--red){% endif %}; color: var(--black); transform: skewX(-5deg); box-shadow: 3px 3px 0px var(--black);">
+            {% if user.is_email_verified %}VERIFIED{% else %}UNVERIFIED{% endif %}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Panel -->
+    <div class="panel-frame dark" style="margin: 0;">
+      <div class="panel-inner" style="padding: 2rem;">
+        <h2 style="font-family: var(--font-display); font-size: 2rem; color: var(--red); text-shadow: 3px 3px 0px var(--black); margin-bottom: 1.5rem; -webkit-text-stroke: 1px var(--white);">
+          COMMAND CENTER
+        </h2>
+
+        <div style="margin-bottom: 2rem;">
+          <p style="font-weight: 700; margin-bottom: 1rem; font-size: 1.1rem;">Track your shipments and order history.</p>
+          <a href="{% url 'accounts:my_orders' %}" class="impact-btn" style="display:block; text-align:center; transform: rotate(-2deg);">
+            <span style="display:flex; align-items:center; justify-content:center; gap: 0.5rem;">
+              <i class="fa-solid fa-box"></i> MY ORDERS ({{ orders_count }})
+            </span>
+          </a>
+        </div>
+
+        <div style="border-top: 3px solid var(--white); padding-top: 1.5rem;">
+          <p style="font-weight: 700; margin-bottom: 1rem; font-size: 1.1rem; color: var(--white);">End your session.</p>
+          <form method="post" action="{% url 'accounts:logout' %}" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="impact-btn" style="display:block; width:100%; text-align:center; transform: rotate(2deg); background: var(--black); border-color: var(--white);">
+              <span style="display:flex; align-items:center; justify-content:center; gap: 0.5rem;">
+                <i class="fa-solid fa-power-off"></i> LOGOUT
+              </span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}

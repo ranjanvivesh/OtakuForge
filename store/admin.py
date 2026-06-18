@@ -1,9 +1,9 @@
 """Admin configuration for the store app.
-Provides custom list displays, inlines, and actions for Category and Product models.
+Provides custom list displays, inlines, and actions for Category, Product, and Order models.
 """
 from django.contrib import admin
 from django.utils.html import format_html
-from store.models import Category, Product
+from .models import Category, Product, Order, OrderItem
 
 
 # ---------------------------------------------------------------------------
@@ -16,10 +16,29 @@ class ProductInline(admin.TabularInline):
     allowing quick edits without leaving the category page.
     """
     model          = Product
-    extra          = 1                          # one blank row ready to fill
+    extra          = 1
     fields         = ["name", "slug", "price", "stock", "is_available"]
     prepopulated_fields = {"slug": ("name",)}
-    show_change_link = True                     # link to full product form
+    show_change_link = True
+
+
+# ---------------------------------------------------------------------------
+# Inline — show order items inside the Order admin page
+# ---------------------------------------------------------------------------
+
+class OrderItemInline(admin.TabularInline):
+    """
+    Displays order items directly inside each Order record.
+    Read-only to prevent accidental price changes after order is placed.
+    """
+    model = OrderItem
+    extra = 0
+    readonly_fields = ('product', 'quantity', 'price', 'get_total')
+    can_delete = False
+
+    def get_total(self, obj):
+        return obj.get_total()
+    get_total.short_description = 'Total'
 
 
 # ---------------------------------------------------------------------------
@@ -30,40 +49,28 @@ class ProductInline(admin.TabularInline):
 class CategoryAdmin(admin.ModelAdmin):
     """
     Admin interface for the Category model.
-
-    Features:
-        - slug auto-populated from name
-        - inline product list
-        - search and ordering
     """
-
     list_display        = ["name", "slug", "product_count", "created_at"]
     search_fields       = ["name", "description"]
     prepopulated_fields = {"slug": ("name",)}
     ordering            = ["name"]
     inlines             = [ProductInline]
 
-    # ── Custom column: number of products in this category ──
-
     @admin.display(description="# Products")
     def product_count(self, obj) -> int:
-        """Return number of products in a category."""
         return obj.products.count()
 
 
 # ---------------------------------------------------------------------------
-# Custom admin actions
+# Custom admin actions for Product
 # ---------------------------------------------------------------------------
 
 @admin.action(description="Mark selected products as available")
-# Unused args are required by the admin API; suppress lint warnings
-# pylint: disable=unused-argument
 def make_available(modeladmin, request, queryset):
     queryset.update(is_available=True)
 
 
 @admin.action(description="Mark selected products as unavailable")
-# pylint: disable=unused-argument
 def make_unavailable(modeladmin, request, queryset):
     queryset.update(is_available=False)
 
@@ -76,16 +83,7 @@ def make_unavailable(modeladmin, request, queryset):
 class ProductAdmin(admin.ModelAdmin):
     """
     Admin interface for the Product model.
-
-    Features:
-        - image thumbnail preview in the list view
-        - inline price / stock / availability editing
-        - filter sidebar (category, availability)
-        - slug auto-populated from name
-        - bulk actions to toggle availability
-        - date hierarchy drill-down
     """
-
     list_display = [
         "thumbnail_preview",
         "name",
@@ -106,7 +104,6 @@ class ProductAdmin(admin.ModelAdmin):
     actions             = [make_available, make_unavailable]
     readonly_fields     = ["image_preview"]
 
-    # Fields shown on the add / change form, grouped into logical sections
     fieldsets = (
         ("Basic Information", {
             "fields": ("category", "name", "slug", "description"),
@@ -118,8 +115,6 @@ class ProductAdmin(admin.ModelAdmin):
             "fields": ("image", "image_preview"),
         }),
     )
-
-    # ── Custom column: small thumbnail in the changelist ────
 
     @admin.display(description="Image")
     def thumbnail_preview(self, obj):
@@ -140,3 +135,57 @@ class ProductAdmin(admin.ModelAdmin):
                 obj.image.url,
             )
         return "—"
+
+
+# ---------------------------------------------------------------------------
+# OrderAdmin — Admin can manage order status here
+# ---------------------------------------------------------------------------
+
+@admin.register(Order)
+class OrderAdmin(admin.ModelAdmin):
+    """
+    Admin interface for the Order model.
+    
+    Features:
+        - Edit status directly from the list view
+        - Inline order items
+        - Filter by status and date
+        - Search by order ID, user email, phone
+    """
+    list_display = (
+        'order_id', 'user', 'status', 'total_amount',
+        'phone', 'created_at', 'updated_at'
+    )
+    list_filter = ('status', 'created_at')
+    search_fields = ('order_id', 'user__email', 'user__name', 'phone')
+    list_editable = ('status',)  # Admin can change status directly in list
+    readonly_fields = ('order_id', 'user', 'total_amount', 'created_at', 'updated_at')
+    inlines = [OrderItemInline]
+    date_hierarchy = 'created_at'
+
+    fieldsets = (
+        ('Order Information', {
+            'fields': ('order_id', 'user', 'status', 'total_amount')
+        }),
+        ('Shipping Details', {
+            'fields': ('shipping_address', 'phone')
+        }),
+        ('Timestamps', {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('collapse',)
+        }),
+    )
+
+
+# ---------------------------------------------------------------------------
+# OrderItemAdmin
+# ---------------------------------------------------------------------------
+
+@admin.register(OrderItem)
+class OrderItemAdmin(admin.ModelAdmin):
+    """
+    Admin interface for individual Order Items.
+    """
+    list_display = ('order', 'product', 'quantity', 'price', 'get_total')
+    list_filter = ('order__status',)
+    search_fields = ('order__order_id', 'product__name')

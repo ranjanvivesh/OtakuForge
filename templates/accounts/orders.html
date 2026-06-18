@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}My Orders | OtakuForge{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 3rem 1.5rem;">
+  <div class="page-header" style="margin-bottom: 2.5rem;">
+    <h1 class="page-title">Orders</h1>
+    <span class="page-label">// BATTLE LOG</span>
+  </div>
+
+  {% if orders %}
+  <div class="panel-frame" style="margin: 0;">
+    <div class="panel-inner" style="padding: 1.5rem;">
+      <div class="table-responsive">
+        <table style="width:100%; border-collapse: collapse; font-family: var(--font-body);">
+          <thead>
+            <tr style="background: var(--black); color: var(--white); font-family: var(--font-display); font-size: 1.2rem; text-align: left;">
+              <th style="padding: 1rem; border: 3px solid var(--black);">ORDER ID</th>
+              <th style="padding: 1rem; border: 3px solid var(--black);">DATE</th>
+              <th style="padding: 1rem; border: 3px solid var(--black);">TOTAL</th>
+              <th style="padding: 1rem; border: 3px solid var(--black);">STATUS</th>
+              <th style="padding: 1rem; border: 3px solid var(--black);">ACTION</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+            <tr style="border-bottom: 3px solid var(--black);">
+              <td style="padding: 1rem; border-left: 3px solid var(--black); font-family: var(--font-display); font-size: 1.1rem;">
+                #{{ order.order_id }}
+              </td>
+              <td style="padding: 1rem; font-weight: 700;">{{ order.created_at|date:"M d, Y" }}</td>
+              <td style="padding: 1rem; font-family: var(--font-display); color: var(--gold); font-size: 1.2rem; text-shadow: 1px 1px 0px var(--black); -webkit-text-stroke: 0.5px var(--black);">
+                ₹{{ order.total_amount }}
+              </td>
+              <td style="padding: 1rem;">
+                <span style="display:inline-block; font-family: var(--font-display); padding: 0.3rem 0.7rem; border: 3px solid var(--black); box-shadow: 3px 3px 0px var(--black); transform: skewX(-3deg);
+                  {% if order.status == 'delivered' %}background: var(--gold); color: var(--black);
+                  {% elif order.status == 'cancelled' %}background: var(--red); color: var(--white);
+                  {% elif order.status == 'shipped' %}background: #4a90d9; color: var(--white);
+                  {% else %}background: var(--white); color: var(--black);{% endif %}">
+                  {{ order.status|upper }}
+                </span>
+              </td>
+              <td style="padding: 1rem; border-right: 3px solid var(--black);">
+                <a href="{% url 'accounts:order_detail' order.order_id %}" class="impact-btn" style="font-size: 1rem; padding: 0.4rem 1rem; transform: rotate(0deg);">
+                  VIEW
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="panel-frame dark" style="margin: 0; text-align: center; padding: 4rem;">
+    <div class="panel-inner">
+      <h2 style="font-family: var(--font-display); font-size: 3rem; color: var(--red); text-shadow: 4px 4px 0px var(--black); -webkit-text-stroke: 1px var(--white); margin-bottom: 1rem;">
+        NO ORDERS FOUND
+      </h2>
+      <p style="font-weight: 700; margin-bottom: 2rem; font-size: 1.2rem;">Your battle log is empty, warrior.</p>
+      <a href="{% url 'store:product_list' %}" class="impact-sticker" style="transform: rotate(-3deg);">START SHOPPING</a>
+    </div>
+  </div>
+  {% endif %}
+
+  <div style="margin-top: 2rem;">
+    <a href="{% url 'accounts:profile' %}" class="impact-btn" style="font-size: 1.2rem; padding: 0.6rem 1.5rem; transform: rotate(-1deg);">
+      ← BACK TO PROFILE
+    </a>
+  </div>
+</div>
+{% endblock %}

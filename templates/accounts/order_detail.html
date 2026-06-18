@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Order #{{ order.order_id }} | OtakuForge{% endblock %}
+
+{% block content %}
+<div class="container" style="padding: 3rem 1.5rem;">
+  <div class="page-header" style="margin-bottom: 2.5rem;">
+    <h1 class="page-title">Order #{{ order.order_id }}</h1>
+    <span class="page-label">// MISSION DETAILS</span>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 320px; gap: 2rem; align-items: start;">
+    <!-- Items Panel -->
+    <div class="panel-frame" style="margin: 0;">
+      <div class="panel-inner" style="padding: 0;">
+        <div style="background: var(--black); color: var(--white); padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 6px solid var(--black);">
+          <span style="font-family: var(--font-display); font-size: 1.4rem;">ITEMS</span>
+          <span style="display:inline-block; font-family: var(--font-display); padding: 0.3rem 0.7rem; border: 3px solid var(--white); box-shadow: 3px 3px 0px var(--white); transform: skewX(-3deg);
+            {% if order.status == 'delivered' %}background: var(--gold); color: var(--black);
+            {% elif order.status == 'cancelled' %}background: var(--red); color: var(--white);
+            {% elif order.status == 'shipped' %}background: #4a90d9; color: var(--white);
+            {% else %}background: var(--white); color: var(--black);{% endif %}">
+            {{ order.status|upper }}
+          </span>
+        </div>
+
+        <table style="width:100%; border-collapse: collapse;">
+          <thead>
+            <tr style="background: var(--white); color: var(--black); font-family: var(--font-display); border-bottom: 3px solid var(--black);">
+              <th style="padding: 0.8rem 1rem; text-align: left;">PRODUCT</th>
+              <th style="padding: 0.8rem 1rem; text-align: center;">QTY</th>
+              <th style="padding: 0.8rem 1rem; text-align: right;">PRICE</th>
+              <th style="padding: 0.8rem 1rem; text-align: right;">TOTAL</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in order.items.all %}
+            <tr style="border-bottom: 2px solid var(--black);">
+              <td style="padding: 0.8rem 1rem; font-weight: 700;">{{ item.product.name }}</td>
+              <td style="padding: 0.8rem 1rem; text-align: center; font-family: var(--font-display);">{{ item.quantity }}</td>
+              <td style="padding: 0.8rem 1rem; text-align: right; font-family: var(--font-display);">₹{{ item.price }}</td>
+              <td style="padding: 0.8rem 1rem; text-align: right; font-family: var(--font-display); color: var(--gold); text-shadow: 1px 1px 0px var(--black);">₹{{ item.get_total }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr style="background: var(--black); color: var(--white);">
+              <td colspan="3" style="padding: 1rem; text-align: right; font-family: var(--font-display); font-size: 1.3rem;">GRAND TOTAL:</td>
+              <td style="padding: 1rem; text-align: right; font-family: var(--font-display); font-size: 1.5rem; color: var(--gold); text-shadow: 2px 2px 0px var(--black); -webkit-text-stroke: 0.5px var(--black);">₹{{ order.total_amount }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- Shipping Panel -->
+    <div class="panel-frame dark" style="margin: 0;">
+      <div class="panel-inner" style="padding: 1.5rem;">
+        <h3 style="font-family: var(--font-display); font-size: 1.5rem; color: var(--red); text-shadow: 2px 2px 0px var(--black); margin-bottom: 1.2rem; -webkit-text-stroke: 0.5px var(--white);">SHIPPING INTEL</h3>
+
+        <div style="margin-bottom: 1rem; border-bottom: 2px solid var(--white); padding-bottom: 0.8rem;">
+          <span style="display:block; font-size: 0.8rem; font-weight: 900; color: var(--red); text-transform: uppercase; margin-bottom: 0.2rem;">Name</span>
+          <span style="font-family: var(--font-display); font-size: 1.1rem;">{{ order.user.name }}</span>
+        </div>
+
+        <div style="margin-bottom: 1rem; border-bottom: 2px solid var(--white); padding-bottom: 0.8rem;">
+          <span style="display:block; font-size: 0.8rem; font-weight: 900; color: var(--red); text-transform: uppercase; margin-bottom: 0.2rem;">Email</span>
+          <span style="font-family: var(--font-display); font-size: 1.1rem;">{{ order.user.email }}</span>
+        </div>
+
+        <div style="margin-bottom: 1rem; border-bottom: 2px solid var(--white); padding-bottom: 0.8rem;">
+          <span style="display:block; font-size: 0.8rem; font-weight: 900; color: var(--red); text-transform: uppercase; margin-bottom: 0.2rem;">Phone</span>
+          <span style="font-family: var(--font-display); font-size: 1.1rem;">{{ order.phone|default:"N/A" }}</span>
+        </div>
+
+        <div style="margin-bottom: 1rem; border-bottom: 2px solid var(--white); padding-bottom: 0.8rem;">
+          <span style="display:block; font-size: 0.8rem; font-weight: 900; color: var(--red); text-transform: uppercase; margin-bottom: 0.2rem;">Address</span>
+          <span style="font-family: var(--font-display); font-size: 1rem; line-height: 1.4;">{{ order.shipping_address|linebreaksbr }}</span>
+        </div>
+
+        <div style="margin-bottom: 0.5rem;">
+          <span style="display:block; font-size: 0.8rem; font-weight: 900; color: var(--red); text-transform: uppercase; margin-bottom: 0.2rem;">Ordered</span>
+          <span style="font-size: 0.9rem;">{{ order.created_at|date:"F d, Y" }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top: 2rem;">
+    <a href="{% url 'accounts:my_orders' %}" class="impact-btn" style="font-size: 1.2rem; padding: 0.6rem 1.5rem; transform: rotate(-1deg);">
+      ← BACK TO ORDERS
+    </a>
+  </div>
+</div>
+{% endblock %}

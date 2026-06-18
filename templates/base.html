@@ -698,14 +698,9 @@
         <li><a href="{% url 'store:joggers' %}" class="nav-item">Joggers</a></li>
         {% if request.user.is_authenticated %}
         <li class="nav-user">
-          <button class="user-toggle" type="button">{{ request.user.name|default:request.user.email }}</button>
-          <div class="user-dropdown">
-            <a href="{% url 'accounts:profile' %}">Profile</a>
-            <form method="post" action="{% url 'accounts:logout' %}">
-              {% csrf_token %}
-              <button type="submit">Logout</button>
-            </form>
-          </div>
+          <a href="{% url 'accounts:profile' %}" class="user-toggle" style="display:inline-flex; align-items:center; text-decoration:none;">
+            {{ request.user.name|default:request.user.email }}
+          </a>
         </li>
         {% else %}
         <li><a href="{% url 'accounts:login' %}" class="nav-item">Login</a></li>

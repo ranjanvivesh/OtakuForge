@@ -91,110 +91,22 @@
             {% endfor %}
           </div>
           {% else %}
-          <div class="demo-note">DEMO LINEUP ・ 試作品</div>
-          <div class="product-grid">
-            <a href="#" class="product-card">
-              <div class="card-img">
-                <div class="card-placeholder">⚡</div>
-              </div>
-              <div class="card-body">
-                <span class="card-category">SHONEN</span>
-                <h2 class="card-name">Gojo Infinity Hoodie</h2>
-                <span class="card-price">INR 1,999.00</span>
-                <form method="post" action="{% url 'store:add_to_cart' product.id %}" style="display:inline;">
-  {% csrf_token %}
-  <input type="hidden" name="quantity" value="1">
-  <button type="submit" class="add-to-cart">
-    <span>ADD TO CART</span>
-  </button>
-</form>
-              </div>
-            </a>
-            <a href="#" class="product-card">
-              <div class="card-img">
-                <div class="card-placeholder">🤖</div>
-              </div>
-              <div class="card-body">
-                <span class="card-category">MECHA</span>
-                <h2 class="card-name">Unit-01 Panel Tee</h2>
-                <span class="card-price">INR 1,299.00</span>
-                <form method="post" action="{% url 'store:add_to_cart' product.id %}" style="display:inline;">
-  {% csrf_token %}
-  <input type="hidden" name="quantity" value="1">
-  <button type="submit" class="add-to-cart">
-    <span>ADD TO CART</span>
-  </button>
-</form>
-              </div>
-            </a>
-            <a href="#" class="product-card">
-              <div class="card-img">
-                <div class="card-placeholder">🐉</div>
-              </div>
-              <div class="card-body">
-                <span class="card-category">ISEKAI</span>
-                <h2 class="card-name">Slime King Plush</h2>
-                <span class="card-price">INR 999.00</span>
-                <form method="post" action="{% url 'store:add_to_cart' product.id %}" style="display:inline;">
-  {% csrf_token %}
-  <input type="hidden" name="quantity" value="1">
-  <button type="submit" class="add-to-cart">
-    <span>ADD TO CART</span>
-  </button>
-</form>
-              </div>
-            </a>
-            <a href="#" class="product-card">
-              <div class="card-img">
-                <div class="card-placeholder">🎸</div>
-              </div>
-              <div class="card-body">
-                <span class="card-category">SLICE OF LIFE</span>
-                <h2 class="card-name">Bocchi Pick Necklace</h2>
-                <span class="card-price">INR 499.00</span>
-                <form method="post" action="{% url 'store:add_to_cart' product.id %}" style="display:inline;">
-  {% csrf_token %}
-  <input type="hidden" name="quantity" value="1">
-  <button type="submit" class="add-to-cart">
-    <span>ADD TO CART</span>
-  </button>
-</form>
-              </div>
-            </a>
-            <a href="#" class="product-card">
-              <div class="card-img">
-                <div class="card-placeholder">👁️</div>
-              </div>
-              <div class="card-body">
-                <span class="card-category">HORROR</span>
-                <h2 class="card-name">Tomie A3 Art Print</h2>
-                <span class="card-price">INR 799.00</span>
-                <form method="post" action="{% url 'store:add_to_cart' product.id %}" style="display:inline;">
-  {% csrf_token %}
-  <input type="hidden" name="quantity" value="1">
-  <button type="submit" class="add-to-cart">
-    <span>ADD TO CART</span>
-  </button>
-</form>
-              </div>
-            </a>
-            <a href="#" class="product-card">
-              <div class="card-img">
-                <div class="card-placeholder">🪚</div>
-              </div>
-              <div class="card-body">
-                <span class="card-category">SHONEN</span>
-                <h2 class="card-name">Chainsaw Head Replica</h2>
-                <span class="card-price">INR 8,999.00</span>
-                <form method="post" action="{% url 'store:add_to_cart' product.id %}" style="display:inline;">
-  {% csrf_token %}
-  <input type="hidden" name="quantity" value="1">
-  <button type="submit" class="add-to-cart">
-    <span>ADD TO CART</span>
-  </button>
-</form>
-              </div>
-            </a>
+          <div class="panel-frame dark" style="margin:0; text-align:center; padding:4rem;">
+            <div class="panel-inner">
+              <h2 style="font-family:var(--font-display); font-size:3rem; color:var(--red); text-shadow:4px 4px 0px var(--black); -webkit-text-stroke:1px var(--white); margin-bottom:1rem;">
+                NO PRODUCTS
+              </h2>
+              <p style="font-weight:700; margin-bottom:2rem; font-size:1.2rem;">
+                {% if active_category %}
+                  No items in {{ active_category.name }} right now.
+                {% else %}
+                  The catalog is empty.
+                {% endif %}
+              </p>
+              <a href="{% url 'store:product_list' %}" class="impact-sticker" style="transform:rotate(-3deg);">
+                BROWSE ALL
+              </a>
+            </div>
           </div>
           {% endif %}
         </div>
